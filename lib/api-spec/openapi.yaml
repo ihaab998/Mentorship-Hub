@@ -1,22 +1,35 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Mentor-Mentee Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: mentors
+    description: Mentor management
+  - name: mentees
+    description: Mentee management
+  - name: allocations
+    description: Mentor-Mentee allocation
+  - name: interactions
+    description: Interaction records
+  - name: reports
+    description: Report generation
+  - name: dashboard
+    description: Dashboard statistics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +37,686 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Successful login
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserInfo"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /mentors:
+    get:
+      operationId: getMentors
+      tags: [mentors]
+      summary: List all mentors
+      parameters:
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of mentors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Mentor"
+    post:
+      operationId: createMentor
+      tags: [mentors]
+      summary: Create mentor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMentorRequest"
+      responses:
+        "201":
+          description: Mentor created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Mentor"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /mentors/{id}:
+    get:
+      operationId: getMentor
+      tags: [mentors]
+      summary: Get mentor by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Mentor details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Mentor"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateMentor
+      tags: [mentors]
+      summary: Update mentor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMentorRequest"
+      responses:
+        "200":
+          description: Mentor updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Mentor"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteMentor
+      tags: [mentors]
+      summary: Delete mentor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Mentor deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /mentees:
+    get:
+      operationId: getMentees
+      tags: [mentees]
+      summary: List all mentees
+      parameters:
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: semester
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of mentees
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Mentee"
+    post:
+      operationId: createMentee
+      tags: [mentees]
+      summary: Create mentee
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMenteeRequest"
+      responses:
+        "201":
+          description: Mentee created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Mentee"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /mentees/{id}:
+    get:
+      operationId: getMentee
+      tags: [mentees]
+      summary: Get mentee by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Mentee details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Mentee"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateMentee
+      tags: [mentees]
+      summary: Update mentee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMenteeRequest"
+      responses:
+        "200":
+          description: Mentee updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Mentee"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteMentee
+      tags: [mentees]
+      summary: Delete mentee
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Mentee deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /allocations:
+    get:
+      operationId: getAllocations
+      tags: [allocations]
+      summary: List all allocations
+      parameters:
+        - name: mentorId
+          in: query
+          schema:
+            type: integer
+        - name: academicYear
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of allocations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AllocationWithDetails"
+    post:
+      operationId: createAllocation
+      tags: [allocations]
+      summary: Create allocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAllocationRequest"
+      responses:
+        "201":
+          description: Allocation created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AllocationWithDetails"
+        "400":
+          description: Validation error or duplicate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /allocations/{id}:
+    put:
+      operationId: updateAllocation
+      tags: [allocations]
+      summary: Reassign mentee to another mentor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAllocationRequest"
+      responses:
+        "200":
+          description: Allocation updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AllocationWithDetails"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteAllocation
+      tags: [allocations]
+      summary: Remove allocation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Allocation removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /interactions:
+    get:
+      operationId: getInteractions
+      tags: [interactions]
+      summary: List interactions
+      parameters:
+        - name: mentorId
+          in: query
+          schema:
+            type: integer
+        - name: menteeId
+          in: query
+          schema:
+            type: integer
+        - name: academicYear
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of interactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InteractionWithDetails"
+    post:
+      operationId: createInteraction
+      tags: [interactions]
+      summary: Create interaction record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInteractionRequest"
+      responses:
+        "201":
+          description: Interaction created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InteractionWithDetails"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Mentor not assigned to mentee
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /interactions/{id}:
+    put:
+      operationId: updateInteraction
+      tags: [interactions]
+      summary: Update interaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInteractionRequest"
+      responses:
+        "200":
+          description: Interaction updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InteractionWithDetails"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteInteraction
+      tags: [interactions]
+      summary: Delete interaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Interaction deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /dashboard/admin:
+    get:
+      operationId: getAdminDashboard
+      tags: [dashboard]
+      summary: Get admin dashboard stats
+      responses:
+        "200":
+          description: Admin dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboardStats"
+
+  /dashboard/mentor:
+    get:
+      operationId: getMentorDashboard
+      tags: [dashboard]
+      summary: Get mentor dashboard
+      responses:
+        "200":
+          description: Mentor dashboard data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MentorDashboardData"
+
+  /reports/consolidated:
+    get:
+      operationId: getConsolidatedReport
+      tags: [reports]
+      summary: Consolidated mentor-mentee list
+      parameters:
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: mentorId
+          in: query
+          schema:
+            type: integer
+        - name: semester
+          in: query
+          schema:
+            type: string
+        - name: academicYear
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Consolidated list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConsolidatedReportEntry"
+
+  /reports/individual:
+    get:
+      operationId: getIndividualReport
+      tags: [reports]
+      summary: Individual mentor-mentee interaction report
+      parameters:
+        - name: mentorId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: menteeId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: dateFrom
+          in: query
+          schema:
+            type: string
+        - name: dateTo
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Individual report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IndividualReport"
+
+  /reports/yearwise:
+    get:
+      operationId: getYearwiseReport
+      tags: [reports]
+      summary: Year-wise consolidated interaction report
+      parameters:
+        - name: academicYear
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Year-wise report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/YearwiseReport"
+
+  /reports/mentorwise:
+    get:
+      operationId: getMentorwiseReport
+      tags: [reports]
+      summary: Mentor-wise consolidated interaction report
+      parameters:
+        - name: mentorId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: academicYear
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Mentor-wise report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MentorwiseReport"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +727,555 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/UserInfo"
+        message:
+          type: string
+      required:
+        - user
+
+    UserInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+          enum: [admin, mentor]
+        name:
+          type: string
+        mentorId:
+          type: integer
+          nullable: true
+      required:
+        - id
+        - username
+        - role
+        - name
+
+    Mentor:
+      type: object
+      properties:
+        id:
+          type: integer
+        mentorId:
+          type: string
+        name:
+          type: string
+        department:
+          type: string
+        designation:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        username:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+        createdAt:
+          type: string
+      required:
+        - id
+        - mentorId
+        - name
+        - department
+        - designation
+        - email
+        - phone
+        - username
+        - status
+
+    CreateMentorRequest:
+      type: object
+      properties:
+        mentorId:
+          type: string
+        name:
+          type: string
+        department:
+          type: string
+        designation:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+      required:
+        - mentorId
+        - name
+        - department
+        - designation
+        - email
+        - phone
+        - username
+        - password
+
+    UpdateMentorRequest:
+      type: object
+      properties:
+        mentorId:
+          type: string
+        name:
+          type: string
+        department:
+          type: string
+        designation:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+
+    Mentee:
+      type: object
+      properties:
+        id:
+          type: integer
+        menteeId:
+          type: string
+        name:
+          type: string
+        department:
+          type: string
+        semester:
+          type: string
+        rollNumber:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+        createdAt:
+          type: string
+      required:
+        - id
+        - menteeId
+        - name
+        - department
+        - semester
+        - rollNumber
+        - email
+        - phone
+        - status
+
+    CreateMenteeRequest:
+      type: object
+      properties:
+        menteeId:
+          type: string
+        name:
+          type: string
+        department:
+          type: string
+        semester:
+          type: string
+        rollNumber:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+      required:
+        - menteeId
+        - name
+        - department
+        - semester
+        - rollNumber
+        - email
+        - phone
+
+    UpdateMenteeRequest:
+      type: object
+      properties:
+        menteeId:
+          type: string
+        name:
+          type: string
+        department:
+          type: string
+        semester:
+          type: string
+        rollNumber:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+
+    AllocationWithDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+        mentorId:
+          type: integer
+        menteeId:
+          type: integer
+        academicYear:
+          type: string
+        allocatedDate:
+          type: string
+        mentor:
+          $ref: "#/components/schemas/Mentor"
+        mentee:
+          $ref: "#/components/schemas/Mentee"
+      required:
+        - id
+        - mentorId
+        - menteeId
+        - academicYear
+        - allocatedDate
+        - mentor
+        - mentee
+
+    CreateAllocationRequest:
+      type: object
+      properties:
+        mentorId:
+          type: integer
+        menteeId:
+          type: integer
+        academicYear:
+          type: string
+        allocatedDate:
+          type: string
+      required:
+        - mentorId
+        - menteeId
+        - academicYear
+
+    UpdateAllocationRequest:
+      type: object
+      properties:
+        mentorId:
+          type: integer
+        academicYear:
+          type: string
+      required:
+        - mentorId
+
+    InteractionWithDetails:
+      type: object
+      properties:
+        id:
+          type: integer
+        mentorId:
+          type: integer
+        menteeId:
+          type: integer
+        date:
+          type: string
+        mode:
+          type: string
+        issueDiscussed:
+          type: string
+        actionTaken:
+          type: string
+        remarks:
+          type: string
+          nullable: true
+        nextFollowupDate:
+          type: string
+          nullable: true
+        mentor:
+          $ref: "#/components/schemas/Mentor"
+        mentee:
+          $ref: "#/components/schemas/Mentee"
+        createdAt:
+          type: string
+      required:
+        - id
+        - mentorId
+        - menteeId
+        - date
+        - mode
+        - issueDiscussed
+        - actionTaken
+        - mentor
+        - mentee
+
+    CreateInteractionRequest:
+      type: object
+      properties:
+        mentorId:
+          type: integer
+        menteeId:
+          type: integer
+        date:
+          type: string
+        mode:
+          type: string
+        issueDiscussed:
+          type: string
+        actionTaken:
+          type: string
+        remarks:
+          type: string
+        nextFollowupDate:
+          type: string
+      required:
+        - mentorId
+        - menteeId
+        - date
+        - mode
+        - issueDiscussed
+        - actionTaken
+
+    UpdateInteractionRequest:
+      type: object
+      properties:
+        date:
+          type: string
+        mode:
+          type: string
+        issueDiscussed:
+          type: string
+        actionTaken:
+          type: string
+        remarks:
+          type: string
+        nextFollowupDate:
+          type: string
+
+    AdminDashboardStats:
+      type: object
+      properties:
+        totalMentors:
+          type: integer
+        totalMentees:
+          type: integer
+        totalAllocations:
+          type: integer
+        totalInteractions:
+          type: integer
+        recentInteractions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InteractionWithDetails"
+        departmentStats:
+          type: array
+          items:
+            $ref: "#/components/schemas/DepartmentStat"
+      required:
+        - totalMentors
+        - totalMentees
+        - totalAllocations
+        - totalInteractions
+        - recentInteractions
+        - departmentStats
+
+    DepartmentStat:
+      type: object
+      properties:
+        department:
+          type: string
+        mentorCount:
+          type: integer
+        menteeCount:
+          type: integer
+        interactionCount:
+          type: integer
+      required:
+        - department
+        - mentorCount
+        - menteeCount
+        - interactionCount
+
+    MentorDashboardData:
+      type: object
+      properties:
+        mentor:
+          $ref: "#/components/schemas/Mentor"
+        assignedMentees:
+          type: array
+          items:
+            $ref: "#/components/schemas/Mentee"
+        recentInteractions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InteractionWithDetails"
+        pendingFollowups:
+          type: array
+          items:
+            $ref: "#/components/schemas/InteractionWithDetails"
+        totalInteractions:
+          type: integer
+      required:
+        - mentor
+        - assignedMentees
+        - recentInteractions
+        - pendingFollowups
+        - totalInteractions
+
+    ConsolidatedReportEntry:
+      type: object
+      properties:
+        mentor:
+          $ref: "#/components/schemas/Mentor"
+        mentees:
+          type: array
+          items:
+            $ref: "#/components/schemas/Mentee"
+        academicYear:
+          type: string
+        totalMentees:
+          type: integer
+      required:
+        - mentor
+        - mentees
+        - academicYear
+        - totalMentees
+
+    IndividualReport:
+      type: object
+      properties:
+        mentor:
+          $ref: "#/components/schemas/Mentor"
+        mentee:
+          $ref: "#/components/schemas/Mentee"
+        interactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InteractionWithDetails"
+        totalInteractions:
+          type: integer
+      required:
+        - mentor
+        - mentee
+        - interactions
+        - totalInteractions
+
+    YearwiseReport:
+      type: object
+      properties:
+        academicYear:
+          type: string
+        department:
+          type: string
+          nullable: true
+        totalInteractions:
+          type: integer
+        interactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InteractionWithDetails"
+        summary:
+          type: array
+          items:
+            $ref: "#/components/schemas/MentorSummary"
+      required:
+        - academicYear
+        - totalInteractions
+        - interactions
+        - summary
+
+    MentorwiseReport:
+      type: object
+      properties:
+        mentor:
+          $ref: "#/components/schemas/Mentor"
+        academicYear:
+          type: string
+          nullable: true
+        totalInteractions:
+          type: integer
+        menteeReports:
+          type: array
+          items:
+            $ref: "#/components/schemas/MenteeInteractionSummary"
+      required:
+        - mentor
+        - totalInteractions
+        - menteeReports
+
+    MentorSummary:
+      type: object
+      properties:
+        mentor:
+          $ref: "#/components/schemas/Mentor"
+        interactionCount:
+          type: integer
+        menteeCount:
+          type: integer
+      required:
+        - mentor
+        - interactionCount
+        - menteeCount
+
+    MenteeInteractionSummary:
+      type: object
+      properties:
+        mentee:
+          $ref: "#/components/schemas/Mentee"
+        interactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/InteractionWithDetails"
+        totalInteractions:
+          type: integer
+      required:
+        - mentee
+        - interactions
+        - totalInteractions

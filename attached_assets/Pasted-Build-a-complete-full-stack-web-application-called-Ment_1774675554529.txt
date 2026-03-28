@@ -1,0 +1,122 @@
+Build a complete full-stack web application called “Mentor–Mentee Management System” for a college environment.
+
+Use:
+- Next.js (App Router) for the frontend
+- TypeScript
+- Tailwind CSS for styling
+- Supabase PostgreSQL as the database
+- Supabase Auth for login
+- Clean, responsive UI
+- Production-ready project structure
+
+Goal:
+The app must manage mentor–mentee allocation, interaction records, and report generation.
+
+User roles:
+1. Admin
+2. Mentor
+
+Core modules and required features:
+
+1) Authentication
+- Login page for Admin and Mentor
+- Secure role-based access
+- Admin can access all data
+- Mentor can only see their assigned mentees and their own interaction records
+
+2) Mentor Management
+- Add mentor
+- Edit mentor
+- Delete mentor
+- View mentor list
+- Fields: mentor_id, name, department, designation, email, phone, username, password, status
+
+3) Mentee Management
+- Add mentee
+- Edit mentee
+- Delete mentee
+- View mentee list
+- Fields: mentee_id, name, department, semester/year, roll number, email, phone, status
+
+4) Mentor–Mentee Allocation
+- Assign one mentor to many mentees
+- Reassign mentees to another mentor
+- Show current allocation list
+- Prevent duplicate allocation
+- Allocation fields: allocation_id, mentor_id, mentee_id, academic_year, allocated_date
+
+5) Mentor–Mentee Interaction Entry
+- Mentor can add interaction details for assigned mentees
+- Fields: interaction_id, mentor_id, mentee_id, date, mode, issue_discussed, action_taken, remarks, next_followup_date
+- Validate that the mentor can only add interactions for mentees assigned to them
+
+6) Consolidated Mentor–Mentee List Generation
+- Generate a complete list of mentors with all assigned mentees
+- Search and filter by department, mentor, semester/year, and academic year
+
+7) Individual Mentor–Mentee Interaction Report
+- Generate report for one specific mentor and mentee pair
+- Show all interaction history between them
+- Include date range filter
+- Display in table format and allow print/download
+
+8) Year-wise Consolidated Interaction Report
+- Generate all interaction records for a selected academic year
+- Filter by year and department
+- Show totals and summaries
+
+9) Mentor-wise Consolidated Interaction Report
+- Generate all interaction records for one mentor
+- Filter by academic year and department
+- Show all mentees under that mentor and their interaction history
+
+10) Dashboard
+- Admin dashboard with counts:
+- total mentors
+- total mentees
+- total allocations
+- total interactions
+- Mentor dashboard with:
+- assigned mentees
+- recent interactions
+- pending follow-ups
+
+11) Search, Filter, and Export
+- Search mentors and mentees
+- Filter by department, year, mentor, and date
+- Export reports as PDF and CSV
+- Print-friendly report pages
+
+Database tables to create:
+- users
+- mentors
+- mentees
+- allocations
+- interactions
+
+Important rules:
+- Follow proper foreign key relationships
+- Do not allow invalid duplicate allocations
+- Use form validation on every create/edit screen
+- Use good error handling and loading states
+- Make the UI simple, academic, and professional
+- Include sample dummy data if needed
+- Create all necessary pages, components, API routes/server actions, and database queries
+- Make sure the app is fully runnable after generation
+- Include setup instructions in a README
+- Prepare the code so it can be pushed to GitHub and deployed on Vercel without major changes
+
+Pages required:
+- Login
+- Admin Dashboard
+- Mentor Dashboard
+- Mentors Management
+- Mentees Management
+- Allocation Management
+- Interaction Entry
+- Consolidated Mentor–Mentee List
+- Individual Interaction Report
+- Year-wise Report
+- Mentor-wise Report
+
+Deliver a complete working app, not just UI mockups.

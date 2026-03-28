@@ -1,0 +1,19 @@
+packages:
+  "recharts": "Dashboard analytics charts and data visualization"
+  "date-fns": "Human-readable date formatting"
+  "react-hook-form": "Form state management"
+  "@hookform/resolvers": "Zod validation for forms"
+  "zod": "Schema validation"
+  "lucide-react": "Icons"
+  "clsx": "Classname utilities"
+  "tailwind-merge": "Classname merging"
+
+images:
+  - path: "artifacts/mentor-mentee/public/images/academic-hero.png"
+    description: "Modern academic institution building with clean architectural lines, bright sunny day, professional and inspiring educational environment, photorealistic"
+    aspect_ratio: "16:9"
+
+notes:
+  - The application assumes the generated React Query hooks are available from @workspace/api-client-react
+  - Auth state is managed via an internal AuthProvider that checks /api/auth/me
+  - All report types are consolidated into a single tabbed Reports page for better UX and tighter integration
