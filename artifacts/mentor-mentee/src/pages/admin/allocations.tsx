@@ -21,8 +21,8 @@ const schema = z.object({
 });
 
 export default function Allocations() {
-  const [departmentFilter, setDepartmentFilter] = useState("");
-  const { data: allocations, isLoading } = useGetAllocations({ department: departmentFilter || undefined });
+  const [departmentFilter, setDepartmentFilter] = useState("all");
+  const { data: allocations, isLoading } = useGetAllocations({ department: departmentFilter !== "all" ? departmentFilter : undefined });
   const { data: mentors } = useGetMentors();
   const { data: mentees } = useGetMentees();
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -84,7 +84,7 @@ export default function Allocations() {
                 <SelectValue placeholder="All Departments" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Departments</SelectItem>
+                <SelectItem value="all">All Departments</SelectItem>
                 {Array.from(new Set(mentors?.map(m => m.department))).filter(Boolean).map(d => (
                   <SelectItem key={d} value={d}>{d}</SelectItem>
                 ))}

@@ -19,6 +19,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { data: user, isLoading, refetch } = useGetCurrentUser({
     query: {
       retry: false,
+      throwOnError: false,
     }
   });
 
